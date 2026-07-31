@@ -6,6 +6,18 @@ of open STEP CAD parts and inserts results directly into the active document.
 It adds a single **Search step.parts...** entry to the Accessories menu (no
 separate workbench to switch into).
 
+## How it works
+
+There is no API server to depend on. The catalog (`catalog/parts.json`) and
+every STEP file live in the [earthtojake/step.parts](https://github.com/earthtojake/step.parts)
+repo — the STEP files via Git LFS. The addon downloads `parts.json` once
+(cached locally, refreshed via an ETag check so new parts appear
+automatically), searches it in-memory, and pulls STEP files straight from raw
+GitHub. It keeps working as long as GitHub is up.
+
+Result thumbnails came from the old step.parts host and aren't part of the
+static catalog, so search results show no preview image.
+
 ## Install
 
 Clone into your FreeCAD `Mod` directory:
