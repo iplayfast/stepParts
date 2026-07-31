@@ -8,9 +8,13 @@ locally, and pull STEP files directly from raw GitHub. Works as long as GitHub
 does.
 
 parts.json items carry metadata only; the on-disk STEP path is derived from the
-part id (catalog/step/<id>.step). Preview thumbnails were served by the old
-step.parts host and are not reconstructable from the static data, so results
-have no pngUrl (the dialog simply shows no thumbnail).
+part id (catalog/step/<id>.step). Preview thumbnails aren't in the static
+catalog, but they're reconstructable: the preview filename is
+`<id>-<sha256>.png` where sha256 is the STEP file's hash, which equals its Git
+LFS object id. So we read the tiny LFS pointer from raw GitHub, pull the oid,
+and build the thumbnail URL (see fetch_thumbnail). Those thumbnails are still
+served from the step.parts host, so they degrade if it goes down - but search
+and insert keep working from GitHub regardless.
 """
 
 import json
@@ -22,7 +26,11 @@ import urllib.request
 
 CATALOG_URL = "https://raw.githubusercontent.com/earthtojake/step.parts/main/catalog/parts.json"
 STEP_MEDIA_BASE = "https://media.githubusercontent.com/media/earthtojake/step.parts/main/catalog/step/"
+STEP_RAW_BASE = "https://raw.githubusercontent.com/earthtojake/step.parts/main/catalog/step/"
+PREVIEW_PNG_BASE = "https://8ljrorjug0ps5al0.public.blob.vercel-storage.com/preview/png/"
 TIMEOUT_SECONDS = 30
+
+_SHA_CACHE = {}  # part id -> STEP sha256 (from its LFS pointer)
 
 _CATALOG = None  # enriched list of part dicts
 _FACETS = None   # {categories,families,tags,standards} -> [{"value": ...}]
@@ -173,6 +181,34 @@ def fetch_bytes(url):
         return resp.read()
 
 
+# -- thumbnails (reconstructed from the STEP file's LFS oid) ------------------
+
+def _parse_lfs_oid(pointer_text):
+    """Pull the sha256 out of a Git LFS pointer file, or None."""
+    for line in pointer_text.splitlines():
+        if line.startswith("oid sha256:"):
+            return line.split("oid sha256:", 1)[1].strip()
+    return None
+
+
+def _step_sha256(part_id):
+    if part_id not in _SHA_CACHE:
+        pointer = fetch_bytes(STEP_RAW_BASE + part_id + ".step").decode("utf-8", "replace")
+        _SHA_CACHE[part_id] = _parse_lfs_oid(pointer)
+    return _SHA_CACHE[part_id]
+
+
+def fetch_thumbnail(part_id):
+    """Return preview PNG bytes for a part, or None if unavailable."""
+    try:
+        sha = _step_sha256(part_id)
+        if not sha:
+            return None
+        return fetch_bytes(PREVIEW_PNG_BASE + part_id + "-" + sha + ".png")
+    except urllib.error.HTTPError:
+        return None  # part has no preview, or the preview host is gone
+
+
 if __name__ == "__main__":
     # ponytail: offline self-check of the filter/pagination/facet logic.
     fake = [
@@ -197,4 +233,7 @@ if __name__ == "__main__":
     f = _build_facets(fake)
     assert {"value": "fastener"} in f["categories"]
     assert {"value": "DIN 913"} in f["standards"]
+    ptr = "version https://git-lfs.github.com/spec/v1\noid sha256:abc123\nsize 42\n"
+    assert _parse_lfs_oid(ptr) == "abc123"
+    assert _parse_lfs_oid("not a pointer") is None
     print("ok")

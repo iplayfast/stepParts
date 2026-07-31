@@ -51,15 +51,16 @@ class _ThumbnailLoader(QtCore.QThread):
 
     def run(self):
         for index, item in enumerate(self._items):
-            png_url = item.get("pngUrl")
-            if not png_url:
+            part_id = item.get("id")
+            if not part_id:
                 continue
             try:
-                data = api_client.fetch_bytes(png_url)
+                data = api_client.fetch_thumbnail(part_id)
             except Exception as exc:
-                FreeCAD.Console.PrintWarning(f"stepParts: thumbnail fetch failed for {png_url}: {exc}\n")
+                FreeCAD.Console.PrintWarning(f"stepParts: thumbnail fetch failed for {part_id}: {exc}\n")
                 continue
-            self.thumbnailReady.emit(index, data)
+            if data:
+                self.thumbnailReady.emit(index, data)
 
 
 class _ResultRow(QtGui.QWidget):
