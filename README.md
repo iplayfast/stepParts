@@ -3,8 +3,9 @@
 A FreeCAD addon that searches the [step.parts](https://step.parts) online catalog
 of open STEP CAD parts and inserts results directly into the active document.
 
-It adds a single **Search step.parts...** entry to the Accessories menu (no
-separate workbench to switch into).
+> **Where to find it:** after installing, look under **Accessories → Search
+> step.parts...** in the menu bar. It's a single menu entry, not a separate
+> workbench, so there's nothing to switch into from the workbench dropdown.
 
 ## How it works
 
