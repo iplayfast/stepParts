@@ -2,8 +2,8 @@
 <package format="1" xmlns="https://wiki.freecad.org/Package_Metadata">
   <name>stepParts</name>
   <description>Search the step.parts online catalog of open STEP CAD parts and insert results directly into the active document.</description>
-  <version>0.1.0</version>
-  <date>2026-07-22</date>
+  <version>0.1.1</version>
+  <date>2026-08-11</date>
   <maintainer email="cwbruner+github@gmail.com">Chris Bruner</maintainer>
   <license file="LICENSE">LGPL-2.1-or-later</license>
   <url type="repository" branch="main">https://github.com/iplayfast/stepParts</url>
@@ -20,7 +20,7 @@
       <tag>catalog</tag>
       <tag>step</tag>
       <tag>fasteners</tag>
-      <version>0.1.0</version>
+      <version>0.1.1</version>
       <freecadmin>1.0</freecadmin>
     </other>
   </content>
