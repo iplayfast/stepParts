@@ -11,7 +11,7 @@
   <icon>freecad/stepParts/icons/stepParts.svg</icon>
 
   <content>
-    <workbench>
+    <other>
       <name>stepParts</name>
       <description>Search and insert parts from the step.parts catalog</description>
       <subdirectory>freecad/stepParts</subdirectory>
@@ -21,7 +21,8 @@
       <tag>step</tag>
       <tag>fasteners</tag>
       <version>0.1.0</version>
-    </workbench>
+      <freecadmin>1.0</freecadmin>
+    </other>
   </content>
 
 </package>

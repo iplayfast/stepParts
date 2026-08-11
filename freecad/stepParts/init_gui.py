@@ -1,10 +1,9 @@
 """Adds a single 'Search step.parts...' entry to the Accessories menu.
 
 This is one command, not a toolset, so it doesn't warrant a full Workbench
-(which implies switching to a dedicated set of tools). Follows the same
-pattern PieMenu uses for the same reason: package.xml's <workbench>
-subdirectory is just FreeCAD's hook to run this file at startup - it doesn't
-have to register an actual FreeCADGui.Workbench.
+(which implies switching to a dedicated set of tools) - package.xml declares
+it as <other> rather than <workbench>. FreeCADGui runs this file regardless:
+it scans for a freecad.*.init_gui module, independently of package.xml.
 """
 
 import FreeCAD
