@@ -7,6 +7,7 @@
   <maintainer email="cwbruner+github@gmail.com">Chris Bruner</maintainer>
   <license file="LICENSE">LGPL-2.1-or-later</license>
   <url type="repository" branch="main">https://github.com/iplayfast/stepParts</url>
+  <url type="readme">https://raw.githubusercontent.com/iplayfast/stepParts/refs/heads/main/README.md</url>
   <icon>freecad/stepParts/icons/stepParts.svg</icon>
 
   <content>
